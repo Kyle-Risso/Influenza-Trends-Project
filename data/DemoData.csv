@@ -1,0 +1,483 @@
+"","Demographic","Class","ID","X1.Week.Percent.Flu"
+"1","Ages 0-17","Age",1,0.3
+"2","Ages 0-17","Age",2,0.2
+"3","Ages 0-17","Age",3,0.1
+"4","Ages 0-17","Age",4,0.4
+"5","Ages 0-17","Age",5,0.4
+"6","Ages 0-17","Age",6,0.3
+"7","Ages 0-17","Age",7,0
+"8","Ages 0-17","Age",8,0.3
+"9","Ages 0-17","Age",1,0.6
+"10","Ages 0-17","Age",2,0.1
+"11","Ages 0-17","Age",3,0.2
+"12","Ages 0-17","Age",4,0.3
+"13","Ages 0-17","Age",5,0.3
+"14","Ages 0-17","Age",6,0.5
+"15","Ages 0-17","Age",7,0
+"16","Ages 0-17","Age",8,0.3
+"17","Ages 0-17","Age",1,0.3
+"18","Ages 0-17","Age",2,0.2
+"19","Ages 0-17","Age",3,0.1
+"20","Ages 0-17","Age",4,0.3
+"21","Ages 18-34","Age",1,0.5
+"22","Ages 18-34","Age",2,0.3
+"23","Ages 18-34","Age",3,0.1
+"24","Ages 18-34","Age",4,0.2
+"25","Ages 18-34","Age",5,0.3
+"26","Ages 18-34","Age",6,0.4
+"27","Ages 18-34","Age",7,0
+"28","Ages 18-34","Age",8,0.4
+"29","Ages 18-34","Age",1,0.6
+"30","Ages 18-34","Age",2,0.3
+"31","Ages 18-34","Age",3,0.4
+"32","Ages 18-34","Age",4,0.3
+"33","Ages 18-34","Age",5,0.3
+"34","Ages 18-34","Age",6,0.5
+"35","Ages 18-34","Age",7,0
+"36","Ages 18-34","Age",8,0.4
+"37","Ages 18-34","Age",1,0
+"38","Ages 18-34","Age",2,0.1
+"39","Ages 18-34","Age",3,0.3
+"40","Ages 18-34","Age",4,0.3
+"41","Ages 18-34","Age",5,0.4
+"42","Ages 18-34","Age",6,0.3
+"43","Ages 18-34","Age",7,0
+"44","Ages 18-34","Age",8,0.3
+"45","Ages 35-49","Age",1,0.8
+"46","Ages 35-49","Age",2,0.2
+"47","Ages 35-49","Age",3,0.3
+"48","Ages 35-49","Age",4,0.3
+"49","Ages 35-49","Age",5,0.3
+"50","Ages 35-49","Age",6,0.2
+"51","Ages 35-49","Age",7,0
+"52","Ages 35-49","Age",8,0.3
+"53","Ages 35-49","Age",1,1.1
+"54","Ages 35-49","Age",2,0.4
+"55","Ages 35-49","Age",3,0.6
+"56","Ages 35-49","Age",4,0.7
+"57","Ages 35-49","Age",5,0.6
+"58","Ages 35-49","Age",6,0.4
+"59","Ages 35-49","Age",7,0
+"60","Ages 35-49","Age",8,0.7
+"61","Ages 35-49","Age",1,1.7
+"62","Ages 35-49","Age",2,0.6
+"63","Ages 35-49","Age",3,0.8
+"64","Ages 35-49","Age",4,1.3
+"65","Ages 35-49","Age",5,0.5
+"66","Ages 35-49","Age",6,0.2
+"67","Ages 35-49","Age",7,0
+"68","Ages 35-49","Age",8,0.3
+"69","Ages 50-64","Age",5,0.4
+"70","Ages 50-64","Age",6,0.2
+"71","Ages 50-64","Age",7,0
+"72","Ages 50-64","Age",8,0.7
+"73","Ages 50-64","Age",1,3
+"74","Ages 50-64","Age",2,0.8
+"75","Ages 50-64","Age",3,1.5
+"76","Ages 50-64","Age",4,1.1
+"77","Ages 50-64","Age",5,1.5
+"78","Ages 50-64","Age",6,0.8
+"79","Ages 50-64","Age",7,0
+"80","Ages 50-64","Age",8,1.5
+"81","Ages 50-64","Age",1,3.3
+"82","Ages 50-64","Age",2,1.4
+"83","Ages 50-64","Age",3,1.9
+"84","Ages 50-64","Age",4,2.3
+"85","Ages 50-64","Age",5,1.8
+"86","Ages 50-64","Age",6,1.3
+"87","Ages 50-64","Age",7,0
+"88","Ages 50-64","Age",8,2.1
+"89","Ages 65-79","Age",1,4.8
+"90","Ages 65-79","Age",2,1.5
+"91","Ages 65-79","Age",3,1.9
+"92","Ages 65-79","Age",4,4
+"93","Ages 65-79","Age",5,2.1
+"94","Ages 65-79","Age",6,1.6
+"95","Ages 65-79","Age",7,12.9
+"96","Ages 65-79","Age",8,2.8
+"97","Ages 65-79","Age",1,6.2
+"98","Ages 65-79","Age",2,1.7
+"99","Ages 65-79","Age",3,3
+"100","Ages 65-79","Age",4,3.8
+"101","Ages 65-79","Age",5,3.1
+"102","Ages 65-79","Age",6,2.2
+"103","Ages 65-79","Age",7,0
+"104","Ages 65-79","Age",8,3.5
+"105","Ages 65-79","Age",1,0.7
+"106","Ages 65-79","Age",2,1.2
+"107","Ages 65-79","Age",3,2.3
+"108","Ages 65-79","Age",4,3
+"109","Ages 80+","Age",1,1
+"110","Ages 80+","Age",2,1
+"111","Ages 80+","Age",3,1.4
+"112","Ages 80+","Age",4,2.9
+"113","Ages 80+","Age",5,2.5
+"114","Ages 80+","Age",6,2.9
+"115","Ages 80+","Age",7,0
+"116","Ages 80+","Age",8,2
+"117","Ages 80+","Age",1,6.7
+"118","Ages 80+","Age",2,1.8
+"119","Ages 80+","Age",3,2.4
+"120","Ages 80+","Age",4,2.6
+"121","Ages 80+","Age",5,4.3
+"122","Ages 80+","Age",6,2.9
+"123","Ages 80+","Age",7,0
+"124","Ages 80+","Age",8,4.8
+"125","Ages 80+","Age",1,6.7
+"126","Ages 80+","Age",2,4.1
+"127","Ages 80+","Age",3,5.5
+"128","Ages 80+","Age",4,6.2
+"129","Ages 80+","Age",5,4.7
+"130","Ages 80+","Age",6,3.9
+"131","Ages 80+","Age",7,0
+"132","Ages 80+","Age",8,5.3
+"133","Total","Age",1,4
+"134","Total","Age",2,2.1
+"135","Total","Age",3,2.4
+"136","Total","Age",4,2.4
+"137","Total","Age",5,2.1
+"138","Total","Age",6,2
+"139","Total","Age",7,0
+"140","Total","Age",8,2.5
+"141","Total","Age",1,4.5
+"142","Total","Age",2,2.4
+"143","Total","Age",3,3.6
+"144","Total","Age",4,3.4
+"145","Total","Age",5,3
+"146","Total","Age",6,2.6
+"147","Total","Age",7,0
+"148","Total","Age",8,3.3
+"149","Total","Age",1,4.6
+"150","Total","Age",2,2.4
+"151","Total","Age",3,3
+"152","Total","Age",4,3.5
+"153","Total","Age",5,1.6
+"154","Total","Age",6,1.2
+"155","Total","Age",7,0
+"156","Total","Age",8,1.3
+"157","Unknown Age","Age",5,1.1
+"158","Unknown Age","Age",6,0.9
+"159","Unknown Age","Age",7,0
+"160","Unknown Age","Age",8,1.8
+"161","Unknown Age","Age",1,4.9
+"162","Unknown Age","Age",2,2.1
+"163","Unknown Age","Age",3,3
+"164","Unknown Age","Age",4,2.4
+"165","Unknown Age","Age",5,2.4
+"166","Unknown Age","Age",6,2.2
+"167","Unknown Age","Age",7,0
+"168","Unknown Age","Age",8,2.9
+"169","Unknown Age","Age",1,4.2
+"170","Unknown Age","Age",2,1.6
+"171","Unknown Age","Age",3,2.1
+"172","Unknown Age","Age",4,2.4
+"173","Unknown Age","Age",5,2
+"174","Unknown Age","Age",6,1.7
+"175","Unknown Age","Age",7,0
+"176","Unknown Age","Age",8,2.4
+"177","American Indian Alaska Native","Race",1,0
+"178","American Indian Alaska Native","Race",2,0.4
+"179","American Indian Alaska Native","Race",3,0.2
+"180","American Indian Alaska Native","Race",4,0.3
+"181","American Indian Alaska Native","Race",5,0.3
+"182","American Indian Alaska Native","Race",6,0.3
+"183","American Indian Alaska Native","Race",7,0.6
+"184","American Indian Alaska Native","Race",8,0.1
+"185","American Indian Alaska Native","Race",9,0.3
+"186","American Indian Alaska Native","Race",1,0
+"187","American Indian Alaska Native","Race",2,0.8
+"188","American Indian Alaska Native","Race",3,0.2
+"189","American Indian Alaska Native","Race",4,0
+"190","American Indian Alaska Native","Race",5,0.4
+"191","American Indian Alaska Native","Race",6,0.2
+"192","American Indian Alaska Native","Race",7,1.5
+"193","American Indian Alaska Native","Race",8,0.4
+"194","American Indian Alaska Native","Race",9,0.3
+"195","Another Race","Race",1,0
+"196","Another Race","Race",2,0.7
+"197","Another Race","Race",3,0.6
+"198","Another Race","Race",4,0
+"199","Another Race","Race",5,0.9
+"200","Another Race","Race",6,0.3
+"201","Another Race","Race",7,2.8
+"202","Another Race","Race",8,0.4
+"203","Another Race","Race",9,0.4
+"204","Another Race","Race",1,0.1
+"205","Another Race","Race",2,0.4
+"206","Another Race","Race",3,0.1
+"207","Another Race","Race",4,0
+"208","Another Race","Race",5,0.4
+"209","Another Race","Race",6,0.4
+"210","Another Race","Race",7,2.1
+"211","Another Race","Race",8,0.5
+"212","Another Race","Race",9,0.4
+"213","Asian","Race",1,0.9
+"214","Asian","Race",2,0.4
+"215","Asian","Race",3,0.4
+"216","Asian","Race",4,0
+"217","Asian","Race",5,0.8
+"218","Asian","Race",6,0.6
+"219","Asian","Race",7,2.8
+"220","Asian","Race",8,0.8
+"221","Asian","Race",9,0.6
+"222","Asian","Race",1,0.4
+"223","Asian","Race",2,1.1
+"224","Asian","Race",3,0.9
+"225","Asian","Race",4,0.8
+"226","Asian","Race",5,0.9
+"227","Asian","Race",6,0.6
+"228","Asian","Race",7,2.1
+"229","Asian","Race",8,0.5
+"230","Asian","Race",9,0.7
+"231","Black","Race",1,1.2
+"232","Black","Race",2,1
+"233","Black","Race",3,1.4
+"234","Black","Race",4,0.3
+"235","Black","Race",5,1.6
+"236","Black","Race",6,0.9
+"237","Black","Race",7,1.3
+"238","Black","Race",8,0.7
+"239","Black","Race",9,1
+"240","Black","Race",1,1.7
+"241","Black","Race",2,1.7
+"242","Black","Race",3,1.7
+"243","Black","Race",4,1.4
+"244","Black","Race",5,2.2
+"245","Black","Race",6,1.3
+"246","Black","Race",7,4.1
+"247","Black","Race",8,1.3
+"248","Black","Race",9,1.5
+"249","Multiple Races","Race",1,4
+"250","Multiple Races","Race",2,1.8
+"251","Multiple Races","Race",3,2.1
+"252","Multiple Races","Race",4,3.2
+"253","Multiple Races","Race",5,2.9
+"254","Multiple Races","Race",6,2
+"255","Multiple Races","Race",7,3.2
+"256","Multiple Races","Race",8,1.6
+"257","Multiple Races","Race",9,2.1
+"258","Multiple Races","Race",1,5.5
+"259","Multiple Races","Race",2,3.7
+"260","Multiple Races","Race",3,3
+"261","Multiple Races","Race",4,0.9
+"262","Multiple Races","Race",5,3.8
+"263","Multiple Races","Race",6,2.5
+"264","Multiple Races","Race",7,5.9
+"265","Multiple Races","Race",8,2
+"266","Multiple Races","Race",9,2.8
+"267","Native Hawaiian Pacific Islander","Race",1,4.6
+"268","Native Hawaiian Pacific Islander","Race",2,3.8
+"269","Native Hawaiian Pacific Islander","Race",3,3.5
+"270","Native Hawaiian Pacific Islander","Race",4,3.3
+"271","Native Hawaiian Pacific Islander","Race",5,4.9
+"272","Native Hawaiian Pacific Islander","Race",6,3.1
+"273","Native Hawaiian Pacific Islander","Race",7,7.6
+"274","Native Hawaiian Pacific Islander","Race",8,2.8
+"275","Native Hawaiian Pacific Islander","Race",9,3.5
+"276","Native Hawaiian Pacific Islander","Race",1,4.9
+"277","Native Hawaiian Pacific Islander","Race",2,4.8
+"278","Native Hawaiian Pacific Islander","Race",3,5.7
+"279","Native Hawaiian Pacific Islander","Race",4,2.9
+"280","Native Hawaiian Pacific Islander","Race",5,4.8
+"281","Native Hawaiian Pacific Islander","Race",6,4.6
+"282","Native Hawaiian Pacific Islander","Race",7,12.6
+"283","Native Hawaiian Pacific Islander","Race",8,4.5
+"284","Native Hawaiian Pacific Islander","Race",9,4.8
+"285","Total","Race",1,8.5
+"286","Total","Race",2,4.4
+"287","Total","Race",3,4.8
+"288","Total","Race",4,5.5
+"289","Total","Race",5,5.6
+"290","Total","Race",6,4.2
+"291","Total","Race",7,10.1
+"292","Total","Race",8,3.5
+"293","Total","Race",9,4.5
+"294","Total","Race",1,7.9
+"295","Total","Race",2,4.4
+"296","Total","Race",3,5.5
+"297","Total","Race",4,2.7
+"298","Total","Race",5,6.2
+"299","Total","Race",6,5
+"300","Total","Race",7,11.2
+"301","Total","Race",8,5.1
+"302","Total","Race",9,5.3
+"303","Unknown Race","Race",1,6.3
+"304","Unknown Race","Race",2,2.9
+"305","Unknown Race","Race",3,3.7
+"306","Unknown Race","Race",4,3.7
+"307","Unknown Race","Race",5,3.3
+"308","Unknown Race","Race",6,3.2
+"309","Unknown Race","Race",7,7.8
+"310","Unknown Race","Race",8,2.3
+"311","Unknown Race","Race",9,3.3
+"312","Unknown Race","Race",1,6.4
+"313","Unknown Race","Race",2,3.7
+"314","Unknown Race","Race",3,4.6
+"315","Unknown Race","Race",4,1.7
+"316","Unknown Race","Race",5,3.7
+"317","Unknown Race","Race",6,2.8
+"318","Unknown Race","Race",7,5.8
+"319","Unknown Race","Race",8,2.7
+"320","Unknown Race","Race",9,3.1
+"321","White","Race",1,5.6
+"322","White","Race",2,2.8
+"323","White","Race",3,3.5
+"324","White","Race",4,0.3
+"325","White","Race",5,3.4
+"326","White","Race",6,2.7
+"327","White","Race",7,6.1
+"328","White","Race",8,2.2
+"329","White","Race",9,2.9
+"330","White","Race",1,2.2
+"331","White","Race",2,3.4
+"332","White","Race",3,3.2
+"333","White","Race",4,1.4
+"334","White","Race",5,2.9
+"335","White","Race",6,2.2
+"336","White","Race",7,3.9
+"337","White","Race",8,2
+"338","White","Race",9,2.4
+"339","Female","Sex",1,0.1
+"340","Female","Sex",2,0.1
+"341","Female","Sex",3,0
+"342","Female","Sex",4,0.1
+"343","Female","Sex",5,0.1
+"344","Female","Sex",6,0.2
+"345","Female","Sex",7,0
+"346","Female","Sex",8,0.2
+"347","Female","Sex",1,0.2
+"348","Female","Sex",2,0.1
+"349","Female","Sex",3,0
+"350","Female","Sex",4,0.1
+"351","Female","Sex",5,0.2
+"352","Female","Sex",6,0.2
+"353","Female","Sex",7,0
+"354","Female","Sex",8,0.2
+"355","Female","Sex",1,0.2
+"356","Female","Sex",2,0.2
+"357","Female","Sex",3,0
+"358","Female","Sex",4,0.2
+"359","Female","Sex",5,0.2
+"360","Female","Sex",6,0.2
+"361","Female","Sex",7,0
+"362","Female","Sex",8,0.2
+"363","Female","Sex",1,0.2
+"364","Female","Sex",2,0.1
+"365","Female","Sex",3,0
+"366","Female","Sex",4,0.2
+"367","Female","Sex",5,0.2
+"368","Female","Sex",6,0.2
+"369","Female","Sex",7,0
+"370","Female","Sex",8,0.2
+"371","Female","Sex",1,0.3
+"372","Female","Sex",2,0.2
+"373","Female","Sex",3,0
+"374","Female","Sex",4,0.3
+"375","Male","Sex",5,0.4
+"376","Male","Sex",6,0.3
+"377","Male","Sex",7,0
+"378","Male","Sex",8,0.3
+"379","Male","Sex",1,0.3
+"380","Male","Sex",2,0.3
+"381","Male","Sex",3,0
+"382","Male","Sex",4,0.3
+"383","Male","Sex",5,0.4
+"384","Male","Sex",6,0.4
+"385","Male","Sex",7,0
+"386","Male","Sex",8,0.4
+"387","Male","Sex",1,0.3
+"388","Male","Sex",2,0.3
+"389","Male","Sex",3,0
+"390","Male","Sex",4,0.3
+"391","Male","Sex",5,0.7
+"392","Male","Sex",6,0.7
+"393","Male","Sex",7,0
+"394","Male","Sex",8,0.7
+"395","Male","Sex",1,0.6
+"396","Male","Sex",2,0.4
+"397","Male","Sex",3,0
+"398","Male","Sex",4,0.5
+"399","Male","Sex",5,1.1
+"400","Male","Sex",6,1
+"401","Male","Sex",7,0
+"402","Male","Sex",8,1
+"403","Male","Sex",1,0.8
+"404","Male","Sex",2,0.8
+"405","Male","Sex",3,0
+"406","Male","Sex",4,0.8
+"407","Male","Sex",5,1.3
+"408","Male","Sex",6,1.3
+"409","Male","Sex",7,0
+"410","Male","Sex",8,1.3
+"411","Total","Sex",1,2.3
+"412","Total","Sex",2,1.8
+"413","Total","Sex",3,0
+"414","Total","Sex",4,2
+"415","Total","Sex",1,1.1
+"416","Total","Sex",2,1
+"417","Total","Sex",3,0
+"418","Total","Sex",4,1.1
+"419","Total","Sex",5,1.8
+"420","Total","Sex",6,1.7
+"421","Total","Sex",7,0
+"422","Total","Sex",8,1.7
+"423","Total","Sex",1,1.5
+"424","Total","Sex",2,1.1
+"425","Total","Sex",3,0
+"426","Total","Sex",4,1.3
+"427","Total","Sex",5,2.3
+"428","Total","Sex",6,2.1
+"429","Total","Sex",7,2.2
+"430","Total","Sex",8,2.2
+"431","Total","Sex",1,2
+"432","Total","Sex",2,1.7
+"433","Total","Sex",3,0
+"434","Total","Sex",4,1.9
+"435","Total","Sex",5,3.2
+"436","Total","Sex",6,2.7
+"437","Total","Sex",7,0
+"438","Total","Sex",8,2.9
+"439","Total","Sex",1,2.5
+"440","Total","Sex",2,2.1
+"441","Total","Sex",3,12.5
+"442","Total","Sex",4,2.3
+"443","Total","Sex",5,3
+"444","Total","Sex",6,3
+"445","Total","Sex",7,3.6
+"446","Total","Sex",8,3
+"447","Unknown Sex","Sex",5,2.6
+"448","Unknown Sex","Sex",6,2.4
+"449","Unknown Sex","Sex",7,0
+"450","Unknown Sex","Sex",8,2.5
+"451","Unknown Sex","Sex",1,1.8
+"452","Unknown Sex","Sex",2,1.2
+"453","Unknown Sex","Sex",3,0
+"454","Unknown Sex","Sex",4,1.5
+"455","Unknown Sex","Sex",5,2
+"456","Unknown Sex","Sex",6,1.7
+"457","Unknown Sex","Sex",7,0
+"458","Unknown Sex","Sex",8,1.8
+"459","Unknown Sex","Sex",1,1.3
+"460","Unknown Sex","Sex",2,1.4
+"461","Unknown Sex","Sex",3,0
+"462","Unknown Sex","Sex",4,1.3
+"463","Unknown Sex","Sex",5,1.8
+"464","Unknown Sex","Sex",6,1.8
+"465","Unknown Sex","Sex",7,0
+"466","Unknown Sex","Sex",8,1.8
+"467","Unknown Sex","Sex",1,1.1
+"468","Unknown Sex","Sex",2,1
+"469","Unknown Sex","Sex",3,0
+"470","Unknown Sex","Sex",4,1
+"471","Unknown Sex","Sex",5,1.9
+"472","Unknown Sex","Sex",6,1.8
+"473","Unknown Sex","Sex",7,0
+"474","Unknown Sex","Sex",8,1.9
+"475","Unknown Sex","Sex",1,0.8
+"476","Unknown Sex","Sex",2,0.9
+"477","Unknown Sex","Sex",3,0
+"478","Unknown Sex","Sex",4,0.9
+"479","Unknown Sex","Sex",5,1.6
+"480","Unknown Sex","Sex",6,1.5
+"481","Unknown Sex","Sex",7,0
+"482","Unknown Sex","Sex",8,1.5

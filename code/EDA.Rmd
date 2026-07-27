@@ -1,0 +1,809 @@
+---
+title: "EDA Final Copy"
+author: "Gerard Jaena, Kyle Risso, Jackson Milner, and Halina Kuczynski"
+date: "2024-03-06"
+output: word_document
+---
+
+
+```{r setup, echo=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+####### Exploratory Analysis of the Respiratory Disease Rhino Flu Dataset ######################
+
+```{r, echo=FALSE}
+##--- function to find and return the parent directory of the current script
+get_parent_directory <- function() {
+  current_dir <- dirname(rstudioapi::getActiveDocumentContext()$path)
+  parent_dir <- dirname(current_dir)
+  return(parent_dir)
+}
+
+##--- set current directory to parent directory
+setwd(get_parent_directory())
+
+# Loading the dataset
+library(readxl)
+data = read_excel("data/Respiratory_Disease_RHINO_FLU_Hosp_Emergency_Care_Downloadable.xlsx")
+```
+
+```{r, echo=FALSE}
+library(dplyr)
+
+# Defines a list of all the locations we want to keep
+specific_locations <- c("Better Health Together", 
+                        "Cascade Pacific Action Alliance", 
+                        "Elevate Health", 
+                        "Greater Health Now", 
+                        "Healthier Here", 
+                        "North Sound", 
+                        "Olympic Community of Health", 
+                        "Southwest Washington", 
+                        "Thriving Together NCW")
+
+# Filter out missing values in "1-Week Percent Flu" and keeps only specific locations
+data_cleaned <- data %>%
+  filter(!is.na(`1-Week Percent Flu`) & Location %in% specific_locations)
+```
+
+Here we clean the dataset by filtering out all the locations that aren't included on the map. And taking out any missing values from the 1-Week Percent Flu column.
+
+```{r, echo=FALSE}
+
+# Quick overview data in totality
+summary(data_cleaned)
+
+# Detailed descriptive statistics for numerical variables
+data_cleaned %>%
+  select(where(is.numeric)) %>%
+  summarise_all(list(
+    mean = ~mean(., na.rm = TRUE),
+    median = ~median(., na.rm = TRUE),
+    sd = ~sd(., na.rm = TRUE),
+    iqr = ~IQR(., na.rm = TRUE),
+    min = ~min(., na.rm = TRUE),
+    max = ~max(., na.rm = TRUE)
+  ))
+
+# Count frequencies for a categorical variable, e.g., 'Location'
+data_cleaned %>%
+  group_by(Location) %>%
+  summarise(Count = n()) %>%
+  ungroup() %>%
+  arrange(desc(Count))
+
+# List of categorical variables
+categorical_vars <- names(select(data_cleaned, where(is.factor)))
+
+# Loop through categorical variables to get counts
+for (var in categorical_vars) {
+  cat("Summary for", var, ":\n")
+  print(
+    data_cleaned %>%
+      count(!!sym(var)) %>%
+      arrange(desc(n))
+  )
+  cat("\n")
+}
+```
+
+Here we have some summary statistics of the data in totality. Showing us averages, medians, quartiles, min, and max's of the variables. As for the 1-Week Percent Flu variable being one of the few numerical variables we have being a strong variable we might be using for our analysis. Because of that we decided to do a deeper dive into it's summary statistics as seen in the second table. The third table we wanted to get an idea of how many entries was spread out between the different locations. We found that each location had the same number of entries which could be problematic later on. 
+
+```{r, echo=FALSE}
+care_type_distribution <- data_cleaned %>%
+  group_by(`Care Type`) %>%
+  summarise(Count = n(), .groups = 'drop')
+
+print(care_type_distribution)
+```
+
+We then wanted to get a good count of how many entries were split between the care types and found them, after cleaning to be completely even at 1107 entries each.
+
+```{r, echo=FALSE}
+library(dplyr)
+library(lubridate)
+
+# Ensure the 'Week Start' column is of the Date type
+data_cleaned$`Week Start` <- as.Date(data_cleaned$`Week Start`)
+
+# Create a new dataframe with additional 'Year' and 'Month' columns
+data_with_month_year <- data_cleaned %>%
+  mutate(
+    Year = year(`Week Start`),
+    Month = month(`Week Start`)
+  )
+
+# Count the number of entries for each month and year
+monthly_counts <- data_with_month_year %>%
+  group_by(Year, Month) %>%
+  summarise(Entries = n(), .groups = 'drop') %>%
+  arrange(Year, Month)
+
+# View the result
+print(monthly_counts)
+
+```
+
+We then wanted to get a count of entries for each month during each year. And found that each month or year seemed to be split with having exactly 90 or 72 entries.
+
+```{R, echo=FALSE}
+# List all column names in the dataframe
+names(data_cleaned)
+```
+
+```{r, echo=FALSE}
+library(dplyr)
+library(ggplot2)
+library(lubridate) # For date manipulation
+
+# Ensure your 'Week_Start' column is in Date format
+data_cleaned$`Week Start` <- as.Date(data_cleaned$`Week Start`, format = "%m/%d/%Y")
+
+
+# Extract Year and Month
+data_cleaned <- data_cleaned %>%
+  mutate(Year = year(`Week Start`),
+         Month = month(`Week Start`, label = TRUE)) # 'label = TRUE' gives month names instead of numbers
+
+# Aggregate data by Year, Month, and Care Type
+monthly_summary <- data_cleaned %>%
+  group_by(Year, Month, `Care Type`) %>%
+  summarise(Count = n(), .groups = 'drop')
+
+# Arrange by Year and Month for plotting
+monthly_summary <- monthly_summary %>%
+  arrange(Year, Month)
+
+ggplot(monthly_summary, aes(x = Month, y = Count, fill = as.factor(Year))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  facet_wrap(~`Care Type`, scales = "free_y") + # Separate panels for each Care Type
+  scale_fill_brewer(palette = "Pastel1") + # Use a color palette that's easy to distinguish
+  labs(title = "Hospitalizations and Emergency Visits by Month and Year",
+       x = "Month",
+       y = "Count",
+       fill = "Year") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1)) # Improve readability of x-axis labels
+
+```
+
+We wanted to visualize this finding and created two graphs. One representing hospitalizations and the other emergency visits. The graph came out to be almost almost identical. With a noticably more spike in influenza hospital visits in October, December,January, April, and July. Although varying year by year.
+
+
+```{r, echo=FALSE}
+# Group by Location, Care Type, and Year, then count the entries
+location_care_counts_by_year <- data_cleaned %>%
+  group_by(Location, `Care Type`, Year) %>%
+  summarise(Count = n(), .groups = 'drop')
+
+# Create a new column 'County' based on the mapped hospital locations
+location_care_counts_by_year$County <- factor(location_care_counts_by_year$Location,
+                                              levels = c('Better Health Together', 'Cascade Pacific Action Alliance',
+                                                         'Elevate Health', 'Greater Health Now', 'Healthier Here',
+                                                         'North Sound', 'Olympic Community of Health', 'Southwest Washington',
+                                                         'Statewide', 'Thriving Together NCW', 'Unassigned ACH Region'),
+                                              labels = c('Spokane', 'Thurston', 'Pierce', 'Benton', 'King', 'Snohomish',
+                                                         'Jefferson', 'Clark', 'All', 'Chelan', 'Extra'))
+
+# Now plot the bar charts, showing counts for each care type by county for each location, faceted by year
+ggplot(location_care_counts_by_year, aes(x = County, y = Count, fill = `Care Type`)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  facet_wrap(~ Year, scales = "free_x") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8)) +
+  labs(title = "Count of Care Types by County and Year",
+       x = "County",
+       y = "Count",
+       fill = "Care Type")
+```
+We then wanted to look into looking at the amount of care type's each healthcare provider had. Which gave as a very even distribution of 123 total counts of each care type for each healthcare provider. And plotted it to see a very even graph. Which may be problematic for the future of this project.
+
+
+```{r, echo=FALSE}
+# First, make sure your 'Week Start' column is in Date format
+data_cleaned$`Week Start` <- as.Date(data_cleaned$`Week Start`)
+
+# Add a 'Year' column based on 'Week Start'
+data_cleaned <- data_cleaned %>%
+  mutate(Year = year(`Week Start`))
+
+# Group by Location, Care Type, and Year, then count the entries
+location_care_counts_by_year <- data_cleaned %>%
+  group_by(Location, `Care Type`, Year) %>%
+  summarise(Count = n(), .groups = 'drop')
+
+# Now plot the bar chart, showing counts for each care type by year for each location
+ggplot(location_care_counts_by_year, aes(x = Location, y = Count, fill = `Care Type`)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  facet_wrap(~ Year, scales = "free_x") +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1)) +
+  labs(title = "Count of Care Types by Location and Year",
+       x = "Location",
+       y = "Count",
+       fill = "Care Type")
+```
+
+Going off our last findings, we wanted to see how the data was spread out year by year. We found that years 2022 and 2023 seemed to contain most of the data. And years 2021 and 2024 had a much fewer amounts. But again that for both care types the amount of entries were identical.
+
+```{r, echo=FALSE}
+library(ggplot2)
+
+data_cleaned$`1-Week Percent Flu` <- as.numeric(as.character(data_cleaned$`1-Week Percent Flu`))
+
+# Histogram of "1-Week Percent Flu"
+ggplot(data_cleaned, aes(x = `1-Week Percent Flu`)) +
+  geom_histogram(bins = 30, fill = "skyblue", color = "black") +
+  labs(title = "Distribution of 1-Week Percent Flu", x = "1-Week Percent Flu", y = "Count")
+
+# Density Plot of "1-Week Percent Flu"
+ggplot(data_cleaned, aes(x = `1-Week Percent Flu`)) +
+  geom_density(fill = "lightgreen") +
+  labs(title = "Density Plot of 1-Week Percent Flu", x = "1-Week Percent Flu", y = "Density")
+```
+
+As the 1-Week Percent Flu was one of our few numerical variables. Showing the weekly percentage of influenza events. We created a histogram and density plot for it's distribution. Our findings was that the data was heavily skewed with most weeks having a low percentage of influenza cases. Although some weeks had a high percentage.  The peak of our distribution was near zero and had a very long tail. Although it seems as though influenza is not a significant issue in total there are some significant spikes that might correspond to flu outbreaks. And going forward with it's skewness the median might be a better measure for central tendency then the mean due to is right skewed distribution.
+
+```{r, echo=FALSE}
+# Bar Plot of "Location"
+ggplot(data_cleaned, aes(x = Location)) +
+  geom_bar(fill = "cornflowerblue") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(title = "Frequency of Records by Location", x = "Location", y = "Count")
+
+# Bar Plot of "Season"
+ggplot(data_cleaned, aes(x = Season)) +
+  geom_bar(fill = "salmon") +
+  labs(title = "Frequency of Records by Season", x = "Season", y = "Count")
+
+# Bar Plot of "Care Type"
+ggplot(data_cleaned, aes(x = `Care Type`)) +
+  geom_bar(fill = "gold") +
+  labs(title = "Frequency of Records by Care Type", x = "Care Type", y = "Count")
+```
+
+Here although a little redundant, we created some box plots of each healthcare providers count of entries. Which as you can see is equal for each healthcare provider. Then we have the amount of entries by season. Although the 2021-2022 and 2022-2023 season are about equal with the 2023-2024 season being significantly less. As we saw earlier when we counted the entries by year, I believe the 2021-2022 bar being mostly entries from the year 2022. And lastly we have a bar chart showing the total amount of care types. With emergency visits and hospitalizations being equal.
+
+
+
+```{r, echo=FALSE}
+# Load necessary libraries
+library(ggplot2)
+
+# Ensure the '1-Week Percent Flu' column is numeric
+data_cleaned$`1-Week Percent Flu` <- as.numeric(as.character(data_cleaned$`1-Week Percent Flu`))
+
+# Check for any conversion errors that might result in NAs
+sum(is.na(data_cleaned$`1-Week Percent Flu`))
+
+# Adding a small constant (1) and applying log transformation
+data_cleaned$`1-Week Percent Flu Log` <- log(data_cleaned$`1-Week Percent Flu` + 1)
+
+# Plotting the histograms before and after transformation
+par(mfrow = c(1, 2)) # Set the plotting area to a 1x2 array
+
+# Before transformation
+hist(data_cleaned$`1-Week Percent Flu`, breaks = 30, col = 'skyblue', main = 'Before Log Transformation', xlab = '1-Week Percent Flu', ylab = 'Frequency')
+
+# After transformation
+hist(data_cleaned$`1-Week Percent Flu Log`, breaks = 30, col = 'lightgreen', main = 'After Log Transformation', xlab = 'Log(1-Week Percent Flu + 1)', ylab = 'Frequency')
+
+# Resetting to default plotting layout
+par(mfrow = c(1, 1))
+```
+
+Here we wanted to try a log transformation to see if it would help the 1-Week Percent Flu skewness. As you can see by the graph there is a bit of a more normal distribution but still heavily skewed.
+
+
+```{r, echo=FALSE}
+# Boxplot for "1-Week Percent Flu" before transformation
+ggplot(data_cleaned, aes(y = `1-Week Percent Flu`, x = 1)) +
+  geom_boxplot() +
+  labs(title = "Boxplot of 1-Week Percent Flu Before Transformation", x = "", y = "1-Week Percent Flu") +
+  theme(axis.title.x=element_blank(), axis.text.x=element_blank(), axis.ticks.x=element_blank())
+
+# Boxplot for "1-Week Percent Flu Log" after transformation
+ggplot(data_cleaned, aes(y = `1-Week Percent Flu Log`, x = 1)) +
+  geom_boxplot() +
+  labs(title = "Boxplot of 1-Week Percent Flu After Log Transformation", x = "", y = "Log(1-Week Percent Flu + 1)") +
+  theme(axis.title.x=element_blank(), axis.text.x=element_blank(), axis.ticks.x=element_blank())
+
+data_cleaned$Index <- seq_along(data_cleaned$`1-Week Percent Flu`)
+
+# Scatter plot for "1-Week Percent Flu" before transformation
+ggplot(data_cleaned, aes(x = Index, y = `1-Week Percent Flu`)) +
+  geom_point() +
+  labs(title = "Scatter Plot of 1-Week Percent Flu Before Transformation", x = "Index", y = "1-Week Percent Flu")
+
+# Scatter plot for "1-Week Percent Flu Log" after transformation
+ggplot(data_cleaned, aes(x = Index, y = `1-Week Percent Flu Log`)) +
+  geom_point(color = 'orange') +
+  labs(title = "Scatter Plot of 1-Week Percent Flu After Log Transformation", x = "Index", y = "Log(1-Week Percent Flu + 1)")
+```
+
+Here we created a few more before and after log transformation plots. With the box and whisker plot we can see that after the log transformation there are fewer outliers regarding the 1-Week Percent Flu variable. Where as the scatter plot shows us a more bell shaped curve after log transformation.
+
+```{r, echo=FALSE}
+library(dplyr)
+
+# Calculate Q1, Q3, and IQR
+Q1 <- quantile(data_cleaned$`1-Week Percent Flu`, 0.25)
+Q3 <- quantile(data_cleaned$`1-Week Percent Flu`, 0.75)
+IQR <- Q3 - Q1
+
+# Define outliers as any value outside 1.5 * IQR from the Q1 and Q3
+outliers <- data_cleaned %>%
+  filter(`1-Week Percent Flu` < (Q1 - 1.5 * IQR) | `1-Week Percent Flu` > (Q3 + 1.5 * IQR))
+
+# View outliers
+print(outliers)
+```
+Here we take a deeper look into the outliers and how many we have. There is a lot of outliers with our data and instead of excluding them keeping them maybe a smarter decision as these outliers can be pointing towards where the outbreaks of influenza are happening or when. 
+
+```{r, echo=FALSE}
+# Using previously defined method to calculate IQR and identify outliers
+Q1 <- quantile(data_cleaned$`1-Week Percent Flu`, 0.25, na.rm = TRUE)
+Q3 <- quantile(data_cleaned$`1-Week Percent Flu`, 0.75, na.rm = TRUE)
+IQR <- Q3 - Q1
+
+outliers_summary <- data_cleaned %>%
+  filter(`1-Week Percent Flu` < (Q1 - 1.5 * IQR) | `1-Week Percent Flu` > (Q3 + 1.5 * IQR)) %>%
+  summarise(
+    Outliers_Count = n(),
+    Outliers_Mean = mean(`1-Week Percent Flu`, na.rm = TRUE),
+    Outliers_Min = min(`1-Week Percent Flu`, na.rm = TRUE),
+    Outliers_Max = max(`1-Week Percent Flu`, na.rm = TRUE)
+  )
+
+print(outliers_summary)
+```
+
+This shows us a summary of the outliers in the 1-Week Percent flu variable. We can see 344 outliers with a mean of 3.86. The minimum outlier is 1.2 and the max being at 14.2
+
+```{r, echo=FALSE}
+
+# Selecting top N locations based on the number of entries for simplicity
+top_locations <- data_cleaned %>%
+  count(Location) %>%
+  top_n(10, wt = n) %>%
+  pull(Location)
+
+data_top_locations <- data_cleaned %>%
+  filter(Location %in% top_locations)
+
+ggplot(data_top_locations, aes(x = Location, y = `1-Week Percent Flu`, fill = Location)) +
+  geom_boxplot() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(title = "1-Week Percent Flu Across Top Locations",
+       x = "Location",
+       y = "1-Week Percent Flu")
+
+```
+
+Here we created a box and whisker plot of the outliers in the 1-Week Percent Flu variable and graph them according to their healthcare provider location. To get a better sense of where these potential outbreaks are happening and how significant the outbreaks are.
+
+## Create Demographics Data for Demographic Analysis
+```{r demographics-data, message=FALSE, warning=FALSE, echo=FALSE}
+##--- function to find and return the parent directory of the current script
+get_parent_directory <- function() {
+  current_dir <- dirname(rstudioapi::getActiveDocumentContext()$path)
+  parent_dir <- dirname(current_dir)
+  return(parent_dir)
+}
+
+##--- set current directory to parent directory
+setwd(get_parent_directory())
+
+##--- read demographics data
+df_age <- read.csv("data/FLUDisparitiesAge.csv")   # age demographics data
+df_race <- read.csv("data/FLUDisparitiesRace.csv") # race demographics data
+df_sex <- read.csv("data/FLUDisparitiesSex.csv")   # sex demographics data
+
+##--- remove unnecessary columns
+df_age = subset(df_age, select = -c(Season, Week.Start, Week.End, Location, dtm_updated))
+df_race = subset(df_race, select = -c(Season, Week.Start, Week.End, Location, dtm_updated))
+df_sex = subset(df_sex, select = -c(Season, Week.Start, Week.End, Location, dtm_updated))
+
+##--- assign data a class based on demographic
+df_age$Class = c("Age")   # age class
+df_race$Class = c("Race") # race class
+df_sex$Class = c("Sex")   # sex class
+
+##--- sort demographic data to group similar entries
+df_age$Demographic = sort(df_age$Demographic)
+df_race$Demographic = sort(df_race$Demographic)
+df_sex$Demographic = sort(df_sex$Demographic)
+
+##--- assign a unique ID to differentiate between care types
+df_age$ID = rep(c(1,2,3,4,5,6,7,8), times=36)
+df_race$ID = rep(c(1,2,3,4,5,6,7,8,9), times=36)
+df_sex$ID = rep(c(1,2,3,4,5,6,7,8), times=18)
+
+##--- sum weekly percentage entries with different care types
+age_sorted = {
+  df_age %>% 
+    group_by(Demographic, Week, Class, ID)  %>% 
+    summarise(across(c(X1.Week.Percent.Flu), sum))
+}
+race_sorted = {
+  df_race %>% 
+    group_by(Demographic, Week, Class, ID)  %>% 
+    summarise(across(c(X1.Week.Percent.Flu), sum))
+}
+sex_sorted = {
+  df_sex %>% 
+    group_by(Demographic, Week, Class, ID)  %>% 
+    summarise(across(c(X1.Week.Percent.Flu), sum))
+}
+
+##--- finalize cleaned dataframe
+clean_df = rbind(age_sorted, race_sorted, sex_sorted) # combine sorted data|
+clean_df = subset(clean_df, select = -c(Week))        # <------------------|
+
+##--- write cleaned data to CSV
+write.csv(clean_df, "data/DemoData.csv", row.names=TRUE)
+```
+
+## Exploratory Data Analysis
+
+### Summarize Demographics Data
+```{r demographics-summary, echo=FALSE, message=FALSE, warning=FALSE}
+library(summarytools)
+##--- compute summary statistics for clean data frame 
+dfSummary(clean_df)
+```
+
+### Bar Charts: % Weekly Visits vs Demographic
+```{r percent-visits-vs-demographics-bar-chart, echo=FALSE, message=FALSE, warning=FALSE}
+library(stringr)
+
+##--- sum weekly visit percentages across demographics
+age_perc_sum = {
+  df_age %>% 
+    group_by(Demographic, Class)  %>% 
+    summarise(across(c(X1.Week.Percent.Flu), sum)) # summed by age
+}
+race_perc_sum = {
+  df_race %>% 
+    group_by(Demographic, Class)  %>% 
+    summarise(across(c(X1.Week.Percent.Flu), sum)) # summed by race
+}
+sex_perc_sum = {
+  df_sex %>% 
+    group_by(Demographic, Class)  %>% 
+    summarise(across(c(X1.Week.Percent.Flu), sum)) # summed by sex
+}
+
+##--- edit demographic column to remove "Ages" entry
+age_perc_sum = 
+  age_perc_sum %>%
+  mutate(Demographic = str_remove_all(Demographic, "Ages|Age")) # remove 'Age/s'
+
+##--- create bar-plots for each class
+barplot(age_perc_sum$X1.Week.Percent.Flu,xlab="Age Group",ylab="Percent of Weekly Visits", # age plot
+        main="Percent of Weekly Visits by Age Group",names.arg=age_perc_sum$Demographic, 
+        las=2, cex.names=.5)
+barplot(race_perc_sum$X1.Week.Percent.Flu,xlab="Race",ylab="Percent of Weekly Visits",     # race plot
+        main="Percent of Weekly Visits by Race",names.arg=race_perc_sum$Demographic,
+        las=2, cex.names=.5)
+barplot(sex_perc_sum$X1.Week.Percent.Flu,xlab="Sex",ylab="Percent of Weekly Visits",       # sex plot
+        main="Percent of Weekly Visits by Sex",names.arg=sex_perc_sum$Demographic,
+        las=2, cex.names=.5)
+```
+  As predicted in the STP, people of older age are significantly more likely to seek treatment for influenza than younger people. The 80+ age group is more than twice as likely to visit either a hospital or emergency room due to influenza than every  age group 50-64 and below. The "unkown" category seems to be roughly the average of all of values, which makes sense based on the spread we can see across the data. The "total" column looks a bit unusual, because it has a lower percentage value than the 80+ group, which does not make sense. Because of this, it might be worth removing this group from the analysis moving forward.
+  In the chart exploring race, we see that there is a unimodal distribution to the data. The distribution is likely highly correlated to the percentage of the population made up by each different race. However, I do notice that the Hawaiian and Pacific Islander group has an abnormally large percentage of visits. I am unsure why this might be the case. Perhaps there are outliers in the data, but I think it could be explored further and that there may be other causes for this pattern. Once again, the "total" column appears to be disproportionate aganist the other columns. The totals may have been computed incorrectly, and I think again that it might be worth removing this column during further analysis.
+  The final barchart is explores weekly visits by different sexes. The total column here appears to be correct. The group which had the most visits to seek treatment is the "unknown" sex. This group may have greater medical needs than male or female, so it isn't implausible that they may be at a greater risk for infection than others.
+
+### Bar Charts: % Weekly Visits vs Class
+```{r percent-visits-vs-class-bar-chart, echo=FALSE, message=FALSE, warning=FALSE}
+##--- sum all weekly percentage values for each class
+total_sum_age = {
+  age_perc_sum %>% 
+    group_by(Class) %>%
+    summarise(across(c(X1.Week.Percent.Flu), sum)) # summed age
+}
+total_sum_race = {
+  race_perc_sum %>% 
+    group_by(Class) %>%
+    summarise(across(c(X1.Week.Percent.Flu), sum)) # summed race
+}
+total_sum_sex = {
+  sex_perc_sum %>% 
+    group_by(Class) %>%
+    summarise(across(c(X1.Week.Percent.Flu), sum)) # summed sex
+}
+
+##--- combine totals across all classes
+total_df = rbind(total_sum_age, total_sum_race, total_sum_sex)
+
+##--- create a bar plot comparing totals for all classes
+barplot(total_df$X1.Week.Percent.Flu,xlab="Class",ylab="Percent of Weekly Visits", # class plot
+        main="Percent of Weekly Visits by Class",names.arg=total_df$Class,
+        las=2)
+```
+  In this chart, we see that the race demographic has the highest percentage of weekly visits, and sex has the lowest. This may be because that between each of the three classes, race and age are the most easily recorded information. Assuming that each person who visited either a hospital or emergency room gave information on their age, race, and sex, it makes sense that sex is the most ambiguous category so consequentially there may be less information available. If someone has an emergency visit and cannot provide their information, race would be the easiest characteristic to identify, followed by age, with sex being the most difficult.
+
+### Box and Whisker Plots: Infections vs WA, USA County
+```{r infections-vs-county-bar-chart, echo=FALSE, message=FALSE, warning=FALSE}
+##--- find and return the parent directory of the current script
+get_parent_directory <- function() {
+  current_dir <- dirname(rstudioapi::getActiveDocumentContext()$path)
+  parent_dir <- dirname(current_dir)
+  return(parent_dir)
+}
+
+##--- set current directory to parent directory
+setwd(get_parent_directory())
+
+##--- use the "infections" table for analysis
+infections_data <- read.csv("data/infections_vs_close.csv")
+
+##--- remove the statewide ('All') category from analysis
+infections_data <- infections_data[infections_data$county != 'All', ]
+
+library(ggplot2)
+
+##--- create a box and whisker plot for number of influenza infections by WA, USA common counties
+ggplot(infections_data, aes(x = county, y = est_infections, fill = county)) +
+  geom_boxplot(color = "#FFFFFF", outlier.color = "#FFFFFF") +
+  labs(title = "Estimated Infections by Washington State, USA County",          # set title
+       x = "County",                                                            # set x-val/category
+       y = "Infections") +                                                      # set y-val/data
+  scale_fill_manual(values = rainbow(length(unique(infections_data$county)))) + # unique box-plot color
+  scale_y_log10() +                                                             # log scale for y-axis
+  theme(plot.title = element_text(hjust = 0.5, color = "#FFFFFF"),              
+        plot.background = element_rect(fill = "#000000"),                         
+        panel.background = element_rect(fill = "#000000"),                        
+        axis.text = element_text(color = "#DDDDDD"),                             
+        legend.background = element_rect(fill = "#000000", color = NA),           
+        legend.text = element_text(color = "#DDDDDD"),
+        panel.grid.major = element_line(color = "#666666"),
+        panel.grid.minor = element_line(color = "#666666"))                          
+```
+  The box-plots show a fairly common pattern in the total number of infections experienced over a weeks time in the past 3 years. The chart is comprised of some of the higher populated counties in Washington State and most of them tend to show similar lows and highs for infection count for any given week in that 3 year time frame. Pierce County displayed the overall highest amount of infections for that period but shares a similar median with several of the other counties like Benton, Clark, King, Snohomish, Spokane, and Thurston counties despite being located in different parts of the state where the climate varies. Only Chelan and Jefferson counties saw a smaller range of values but also share similar median values. Only King and Chelan county had one or more instances of outliers. In some of the data, King County actually had one of the lowest hospitalization rates for any reason which is notable as it is one of the largest and most urban counties in Washington State. All counties experienced a low under 1000 infections in a single week and all counties except for Jefferson county experienced a high of infections in one week over 1000 indicating that 1000 is likely the resistance threshold for measuring infections over time.
+  
+
+####### Exploratory Analysis of the Influenza Vaccindation Data by County dataset ######################
+
+
+
+```{r, echo=FALSE}
+install.packages("readxl")
+install.packages("tidyverse")
+```
+
+```{r, echo=FALSE}
+#load the dataset
+library(tidyverse)
+library(readxl)
+influenza_data = read_excel("/cloud/project/data/Influenza_Vaccination_Data_by_county.xlsx")
+```
+The first step in analyzing the County Vaccination Dataset is cleaning it up so that we can play with it.
+
+```{r, echo=FALSE}
+# Cleaning the data. Get rid of first two rows because of null values and column labels
+influenza_data = influenza_data[-c(1,2), ]
+#Separate 
+df23_24 = influenza_data[,1:4]
+df22_23 = influenza_data[,6:9]
+df21_22 = influenza_data[,11:14]
+df20_21 = influenza_data[,16:19]
+colnames(df23_24) <- c('County', 'People Vaccinated', 'Population', 'Coverage %')
+colnames(df22_23) <- c('County', 'People Vaccinated', 'Population', 'Coverage %')
+colnames(df21_22) <- c('County', 'People Vaccinated', 'Population', 'Coverage %')
+colnames(df20_21) <- c('County', 'People Vaccinated', 'Population', 'Coverage %')
+#create column for flu season
+df23_24$Season<-'2023-2024'
+df22_23$Season<-'2022-2023'
+df21_22$Season<-'2021-2022'
+df20_21$Season<-'2020-2021'
+```
+
+```{r, echo=FALSE}
+#combine datasets to one 
+library(dplyr)
+df_full = rbind(df23_24,df22_23,df21_22,df20_21)
+df_full$`People Vaccinated` <- as.numeric(df_full$`People Vaccinated`)
+df_full$Population <- as.numeric(df_full$Population)
+df_full$`Coverage %` <- as.numeric(df_full$`Coverage %`)
+df_full <- df_full[!grepl("Total", df_full$County), ]
+df_full <- na.omit(df_full)
+```
+
+While this may not have been the most efficient method of cleaning the data, it worked. The data types are now accurate and there are no null columns or rows. The flu seasons are combined and identifiable with a new "Season" column. I also deleted the rows that totaled the seasons because if we really need to know them, we can perform the calculations with the cleaned data.
+
+This summary gives a very broad overview of the ranges and averages in the data.
+
+```{r, echo=FALSE}
+summary(df_full)
+```
+I created this heat map initially to try to see if there are any noticeable changes by county over time. This looks cluttered and doesn't do a great job of showing any patterns.
+
+```{r, echo=FALSE}
+library(ggplot2)
+# Convert Season to a factor for ordered display in the heatmap
+df_full$Season <- factor(df_full$Season, levels = c('2020-2021', '2021-2022', '2022-2023', '2023-2024'))
+
+# Create the heatmap
+ggplot(df_full, aes(x = County, y = Season, fill = `Coverage %`)) +
+  geom_tile() +
+  scale_fill_gradient(low = "blue", high = "red") +  
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
+  labs(title = "Vaccination Coverage % by County and Season",
+       x = "County",
+       y = "Season",
+       fill = "Coverage %")
+n 
+```
+
+I thought that individual heat maps might be easier to digest, however these also felt a little cluttered.
+
+```{r, echo=FALSE}
+for(season in unique(df_full$Season)) {
+  # Filter the dataframe for the current season
+  df_season <- df_full %>% filter(Season == season)
+  
+  # Create the heatmap
+  p <- ggplot(df_season, aes(x = County, y = Season, fill = `Coverage %`)) +
+    geom_tile() +
+    scale_fill_gradient(low = "blue", high = "red") +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 90, hjust = 1),
+          axis.title.y = element_blank(),
+          axis.ticks.y = element_blank(),
+          axis.text.y = element_blank()) +
+    labs(title = paste("Vaccination Coverage % by County -", season),
+         x = "County",
+         fill = "Coverage %")
+  
+  # Display the plot
+  print(p)
+}
+```
+I then decided to create flow charts to show the change over time. I chose the top 10 most populous counties in order to reduce visual clutter and investigate if population has any impact on coverage %.
+
+```{r, echo=FALSE}
+library(dplyr)
+library(ggplot2)
+
+#Identify the top 10 most populous counties
+top_counties <- df_full %>%
+  group_by(County) %>%
+  summarise(MaxPopulation = max(Population, na.rm = TRUE)) %>%
+  arrange(desc(MaxPopulation)) %>%
+  top_n(10, MaxPopulation) %>%
+  pull(County)
+
+#Filter the data for these counties
+df_top_counties <- df_full %>%
+  filter(County %in% top_counties)
+
+#Plot the trend over time
+ggplot(df_top_counties, aes(x = Season, y = `Coverage %`, group = County, color = County)) +
+  geom_line() +
+  geom_point() +  
+  scale_x_discrete(limits = rev(unique(df_full$Season))) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +  # Improve x-axis label readability
+  labs(title = "Trend of Vaccine Coverage% Over Time",
+       subtitle = "For the Top 10 Most Populous Counties",
+       x = "Season",
+       y = "Vaccine Coverage %")
+```
+
+After viewing the most populous counties, I wanted to investigate the 10 least populous counties to see if there were any major differences.
+
+```{r, echo=FALSE}
+# Identify the 10 least populous counties
+least_counties <- df_full %>%
+  group_by(County) %>%
+  summarise(MinPopulation = min(Population, na.rm = TRUE)) %>%
+  arrange(MinPopulation) %>%
+  top_n(-10, MinPopulation) %>%
+  pull(County)
+
+# Filter the data for these counties
+df_least_counties <- df_full %>%
+  filter(County %in% least_counties)
+
+# Plot the trend over time
+ggplot(df_least_counties, aes(x = Season, y = `Coverage %`, group = County, color = County)) +
+  geom_line() +
+  geom_point() +  # Add points to the line chart
+  scale_x_discrete(limits = rev(unique(df_full$Season))) +  
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +  # Improve x-axis label readability
+  labs(title = "Trend of Vaccine Coverage% Over Time",
+       subtitle = "For the 10 Least Populous Counties",
+       x = "Season",
+       y = "Vaccine Coverage %")
+```
+
+While both of those flow charts were easy to read and showed patterns in the data, there still needed to be an overview of the entire dataset. So, a flow chart with all of the counties included was created.
+
+```{r, echo=FALSE}
+ggplot(df_full, aes(x = Season, y = `Coverage %`, group = County, color = County)) +
+  geom_line(alpha = 0.5) +  # Set transparency to help with overlap
+  geom_point(alpha = 0.5, size = 0.5) +  # Smaller points
+  scale_x_discrete(limits = rev(unique(df_full$Season))) +
+  theme_minimal() +
+  theme(legend.position = "none", # Hide legend to reduce clutter
+        axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(title = "Trend of Vaccine Coverage% Over Time",
+       subtitle = "All Counties",
+       x = "Season",
+       y = "Vaccine Coverage %")
+```
+
+This flow chart is a bit cluttered, however it shows the general trend of vaccine coverage throughout the entire dataset.
+
+Moving on from vaccine coverage %, this bar chart shows the population of counties compared to the population of vaccinated people.
+
+```{r, echo=FALSE}
+library(tidyverse)
+# Convert data to long format for plotting
+df_long <- df_full %>%
+  select(County, Population, `People Vaccinated`) %>%
+  pivot_longer(cols = c(Population, `People Vaccinated`), names_to = "Metric", values_to = "Value")
+
+ggplot(df_long, aes(x = County, y = Value, fill = Metric)) +
+  geom_bar(stat = "identity", position = position_dodge()) +  # Use position_dodge() for side-by-side bars
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +  # Improve readability of county names
+  labs(title = "Population vs. Vaccinated Population by County",
+       x = "County",
+       y = "Population",
+       fill = "Metric")  # Legend title
+
+```
+
+One downside of this chart is the fact that King County has a much higher population than any other county. This makes the lower population counties much harder to read.
+
+
+########################
+```{r, echo=FALSE}
+install.packages("reticulate")
+library(reticulate)
+virtualenv_create("pyenv")
+virtualenv_install("pyenv", "pandas")
+virtualenv_install("pyenv", "matplotlib")
+virtualenv_install("pyenv", "subprocess32")
+py_install("pandas")
+py_install("matplotlib")
+py_install("subprocess32")
+use_virtualenv("pyenv")
+```
+
+# **Project 6 Team 2 Influenza Trends Exploratory Data Analysis**
+```{r import-libraries, echo=FALSE, include=FALSE, message=FALSE, warning=FALSE, results="hide"}
+##--- import libraries for data cleaning and analysis
+library(tidyverse)    # data transformation|
+library(dplyr)        # <------------------|
+library(summarytools) # data summarization
+library(ggplot2)      # charts and graphs
+
+##--- import python library & environment
+library(reticulate)     # python execution
+use_virtualenv("pyenv") # python virtual environment
+```
+
+## Data Cleaning
+
+### Create Infections (Open) Data for Estimating Total Infections at Week Start
+```{r infections-open, echo=FALSE, message=FALSE, warning=FALSE}
+##--- create the "infections" table containing the flu infection estimates for week start dates
+source_python("create_infections_open_table.py")
+```
+
+### Create Infections (Close) Data for Estimating Total Infections at Week End
+```{r infections-close, echo=FALSE, message=FALSE, warning=FALSE}
+##--- create the "infections" table containing the flu infection estimates for week end dates
+source_python("create_infections_close_table.py")
+```
+
+### Create OHLC (Open, High, Low, Close) Data for Time-Series Analysis
+```{r time-series-ohlc, echo=FALSE, message=FALSE, warning=FALSE}
+##--- create the "OHLC" table with the time-series values
+source_python("create_ohlc_table.py")
+```

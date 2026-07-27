@@ -1,0 +1,99 @@
+#+----------------------------------------------------------------------------+
+#|                                           geospatial_time_series_model.Rmd |
+#|                                          Copyright 2024, Kyle Risso, P6-T2 |
+#|                       https://gitlab.eecs.wsu.edu/data_424_2024/team_p6_t2 |
+#+----------------------------------------------------------------------------+
+
+```{r}
+##--- import headers
+library(dplyr)
+library(ggplot2)
+library(viridis)
+library(sf)
+```
+
+```{r}
+##--- set current directory to parent directory
+get_parent_directory <- function() {
+  current_dir <- dirname(rstudioapi::getActiveDocumentContext()$path)
+  parent_dir <- dirname(current_dir)
+  return(parent_dir)
+}
+setwd(get_parent_directory())
+
+##--- read the data
+INFPOP <- read.csv("data/infections_vs_pop.csv")                             # infection count by state population data
+INFCNT <- read.csv("data/infections_vs_county_pop.csv")                      # infection count by county population data
+wa_counties <- st_read("data/WA_County_Boundaries/WA_County_Boundaries.shp") # Washington State county division map
+```
+
+```{r}
+##--- preprocess the data
+INFCNT$Close = INFCNT$Close * 100 # set close values to %
+```
+
+```{r}
+##--- merge INFCNT with wa_counties on County/JURISDIC_2
+merged_data <- merge(wa_counties, INFCNT, by.x = "JURISDIC_2", by.y = "County") # merge shapefile data & close data
+merged_data <- merged_data %>% arrange(Date)                                    # sort merged data by date [oldest 1st]
+merged_data$State_Volume <- INFPOP$Volume[match(merged_data$Date, INFPOP$Date)] # set merged data volumes to statewide volumes
+```
+
+```{r}
+##--- calculate min and max close values
+min_close <- min(merged_data$Close) # define smallest close value for heat map 
+max_close <- max(merged_data$Close) # define largest close value for heat map
+```
+
+```{r}
+##--- set simulated input value for the slider
+input_slider <- 1  # Choose a specific value for the slider input
+```
+
+```{r}
+##--- create reactive index for the merged_data (simulate selected_data)
+selected_data <- data.frame(
+  Date = paste("Date:", as.character(as.POSIXct(merged_data$Date, format = "%Y-%m-%d")[input_slider])),
+  Volume = paste("Statewide\nInfection Count:\n", as.character(merged_data$State_Volume[input_slider]))
+)
+```
+
+```{r}
+##--- filter merged_data based on the slider input
+filtered_data <- merged_data[merged_data$Date == min(merged_data$Date), ]
+
+##--- plot the INFCNT map
+geospatial_model <- ggplot() +
+  geom_sf(data = filtered_data, mapping = aes(fill = Close), color = "#000000") +
+  scale_x_continuous(labels = scales::number_format(scale = 1e-6), name = selected_data$Date) +
+  scale_y_continuous(expand = c(0.1, 0), name = selected_data$Volume) +
+  scale_fill_viridis(
+    name = "Infection Rate Level",
+    limits = c(min_close, max_close),
+    trans = "log",
+    labels = scales::percent_format(scale = 1, accuracy = 0.00001)
+  ) +
+  labs(title = "Influenza Infections vs Washington State Population") +
+  theme(
+    axis.line = element_blank(),
+    axis.text.x = element_blank(),
+    axis.text.y = element_blank(),
+    axis.title.x = element_text(size = 18, hjust = 0.5),
+    axis.title.y = element_text(size = 18, angle = 0, vjust = 0.5),
+    axis.ticks = element_blank(),
+    plot.title = element_text(size = 24, face = "bold", hjust = 0.5),
+    legend.position = "right",
+    legend.justification = "center",
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.background = element_rect(fill = "#EEEEEE")
+  )
+```
+
+```{r}
+##--- render the plot (displays plot at index of input_slider w/ min step 39)
+geospatial_model
+```
+
+
+
